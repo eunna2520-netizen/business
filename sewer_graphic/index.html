@@ -78,6 +78,14 @@ th.cmp,td.cmp{background:var(--panel2)}
 .card.folded>*:not(.card-h){display:none!important}
 .card.folded>.card-h{margin-bottom:0}
 .card-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:8px}
+.tabbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;border-bottom:2px solid var(--line);margin-top:-4px}
+.tabbar button{border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;background:transparent;padding:8px 18px;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:-2px}
+.tabbar button:hover{color:var(--ink);border-color:var(--grid)}
+.tabbar button.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-soft)}
+.tabbar .hint{margin-left:auto}
+.wrap [data-tab]{display:none}
+.wrap[data-active="edit"] [data-tab="edit"],.wrap[data-active="review"] [data-tab="review"],.wrap[data-active="map"] [data-tab="map"],.wrap[data-active="set"] [data-tab="set"]{display:block}
+.wrap:not([data-active="edit"]) .grid{grid-template-columns:minmax(0,1fr)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 @media (max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -182,7 +190,7 @@ button,.tab{touch-action:manipulation}
 @media (prefers-reduced-motion: reduce){.toast{transition:none}}
 </style>
 
-<div class="wrap">
+<div class="wrap" data-active="edit">
   <div class="bar">
     <div>
       <h1>오수관로 종단 편집기</h1>
@@ -216,6 +224,14 @@ button,.tab{touch-action:manipulation}
         <button id="bCopyOut" title="PipeTools 결과(rpt) 시트와 같은 열 구성">계산결과 복사 (rpt 양식)</button>
       </div></details>
     </div>
+  </div>
+
+  <div class="tabbar" role="tablist" aria-label="작업 화면">
+    <button role="tab" data-go="edit" class="on" title="종단도 · 관저고 표 · 선택 관로 단면 (주 작업 화면)">① 편집</button>
+    <button role="tab" data-go="review" title="통수능 차트 · 수리계산표">② 검토</button>
+    <button role="tab" data-go="map" title="관망 평면도 · 횡단면도">③ 평면·단면</button>
+    <button role="tab" data-go="set" title="판정 기준 · 강우강도">④ 설정</button>
+    <span class="hint" id="tabHint"></span>
   </div>
 
   <div class="dlg" id="dlg" hidden>
@@ -280,7 +296,7 @@ button,.tab{touch-action:manipulation}
 
   <div class="grid">
     <div class="col">
-      <div class="card" id="profCard">
+      <div class="card" id="profCard" data-tab="edit">
         <div class="card-h">
           <h2>종단</h2>
           <div class="tabs" id="tabs"></div>
@@ -316,14 +332,14 @@ button,.tab{touch-action:manipulation}
         <div class="nodewrap" id="nodeWrap" hidden><table id="nodeTbl"></table></div>
         <div class="bandbar"><div class="seg" role="group" aria-label="표 보기"><button id="bmA" class="on" title="종단도 가로축에 맞춰 맨홀 위치에 값을 표시">종단 정렬</button><button id="bmG" title="맨홀을 같은 간격 열로 늘어놓은 표 (맨홀 번호가 맨 위, 왼쪽 항목 고정)">맨홀별 표</button><button id="bmL" title="항목이 표 위쪽, 맨홀 번호가 왼쪽 (맨홀 한 줄씩)">가로배열 표</button></div><div class="hint">종단도 아래 표의 <b>지반고 · 관저고 · 토피 · 경사</b> 값을 누르면 그 자리에서 바로 고칠 수 있습니다 (<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 칸 이동 · <kbd>Ctrl</kbd>+<kbd>↑</kbd><kbd>↓</kbd> 값 ±0.01 (경사 ±0.1, <kbd>Shift</kbd> 10배) · Enter 확정 · <kbd>Esc</kbd> 처음 값으로 되돌리고 닫기)</div></div>
       </div>
-      <div class="card plan-card">
+      <div class="card plan-card" data-tab="map">
         <div class="card-h"><h2 id="planTitle">관망 평면 (모식도)</h2><div class="sp"></div>
           <div class="legend"><span><i style="background:var(--good)"></i>적합</span><span><i style="background:var(--warn)"></i>유속 주의(유지관리)</span><span><i style="background:var(--bad)"></i>용량·역구배·접합 불량</span></div>
         </div>
         <svg id="plan" aria-label="관망 평면 모식도"></svg>
       </div>
 
-      <div class="card">
+      <div class="card" data-tab="review">
         <div class="card-h"><h2>통수능 검토</h2><span class="hint" id="capNote"></span><div class="sp"></div>
           <div class="legend"><span><i style="background:var(--good)"></i>여유 있음</span><span><i style="background:var(--warn)"></i>한계의 90% 이상</span><span><i style="background:var(--bad)"></i>여유율 부족</span></div></div>
         <div id="capChart" class="capchart"></div>
@@ -331,7 +347,7 @@ button,.tab{touch-action:manipulation}
     </div>
 
     <div class="col">
-      <div class="card">
+      <div class="card" data-tab="edit">
         <div class="card-h"><h2>선택 관로 단면</h2><div class="seg" id="secEndSeg" role="group" aria-label="단면 위치" hidden><button id="seU" class="on" title="부등류 상류단 수심으로 단면 표시">상류단</button><button id="seD" title="부등류 하류단 수심으로 단면 표시">하류단</button></div><div class="sp"></div><span class="mono" id="secId"></span></div>
         <svg id="sec" viewBox="0 0 270 190" style="width:100%;max-width:300px;display:block;margin:0 auto"></svg>
         <dl class="kv" id="secKv"></dl>
@@ -348,13 +364,13 @@ button,.tab{touch-action:manipulation}
           <div class="hint" id="mNote"></div>
         </div>
       </div>
-      <div class="card" id="rainCard" hidden>
+      <div class="card" id="rainCard" data-tab="set" hidden>
         <div class="card-h"><h2>강우강도</h2><div class="sp"></div><span class="mono" id="rainType"></span></div>
         <p class="hint" style="margin:0 0 8px">비가 내리는 세기(mm/hr)예요. 빗물이 관로 끝까지 모이는 데 걸리는 시간(유달시간)이 길수록 그 시간 동안의 평균 세기는 약해져서, 하류로 갈수록 강도 I는 내려가고 면적이 늘어 우수량 Q = C·I·A/360 은 커져요.</p>
         <svg id="rainChart" viewBox="0 0 280 160" style="width:100%;display:block" aria-label="강우강도 곡선"></svg>
         <div class="rainform" id="rainForm"></div>
       </div>
-      <div class="card folded" data-fold="1">
+      <div class="card" data-tab="set">
         <div class="card-h"><h2>판정 기준</h2></div>
         <div class="crit">
           <label for="cVmin">최소유속 (m/s)</label><input id="cVmin" type="number" step="0.05" value="0.6">
@@ -372,7 +388,7 @@ button,.tab{touch-action:manipulation}
     </div>
   </div>
 
-  <div class="card" id="xsCard" data-fold="1">
+  <div class="card" id="xsCard" data-tab="map" data-fold="1">
     <div class="card-h"><h2>횡단면도 (매설 단면)</h2><span class="hint" id="xsNote"></span><div class="sp"></div><button id="bXsDxf" title="현재 노선의 횡단면도를 AutoCAD용 DXF(zip)로 저장">횡단 DXF</button></div>
     <details class="xsopt"><summary>단면 기준 (PipeTools 횡단면도 옵션)</summary><div class="xsparams" id="xsParams"></div>
       <div class="hint">오픈컷(OP)은 구배 단면, 간이흙막이·SHEET PILE·H-PILE(GA·SP·HP)은 수직 단면, 관보호공(-B)은 보호공 상자로 그립니다. 흙막이 두께 0.15 m는 PipeTools 샘플(D200 폭 1.50 m)에 맞춘 값이라 확인이 필요합니다.</div></details>
@@ -380,7 +396,7 @@ button,.tab{touch-action:manipulation}
     <div class="xsgrid" id="xsGrid"></div>
   </div>
 
-  <div class="card">
+  <div class="card" data-tab="review">
     <div class="card-h"><h2>수리계산표</h2><div class="sp"></div>
       <div class="seg" role="group" aria-label="유량 단위"><button id="uS">m³/s</button><button id="uD">m³/d</button></div>
       <div class="seg"><button id="tRoute" class="on">현재 노선</button><button id="tAll">전체 관로</button></div>
@@ -1713,6 +1729,17 @@ $('#bAutoD').onclick=()=>{const p=P(ui.sel),orig=p.D;
   edit(()=>{p.D=pick;});toast(`${p.id} 관경 D${orig} → D${pick}`);};
 
 const showDlg=sel=>{['#allDlg','#autoDlg','#slopeDlg','#coverDlg'].forEach(d=>{if(d!==sel)$(d).hidden=true;});{const slot=$(sel).querySelector('.tolslot');if(slot&&$('#tolBox').parentElement!==slot)slot.appendChild($('#tolBox'));}try{$(sel).scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}};
+
+/* ---------- 작업 화면 탭 ---------- */
+const TAB_HINT={edit:'관저고·관경을 고치는 화면',review:'계산 결과 확인',map:'현장 위치와 매설 단면',set:'판정 기준·강우강도 (자주 바꾸지 않는 값)'};
+function setTab(t){
+  closeCellEd();ui.tab=t;document.querySelector('.wrap').dataset.active=t;
+  document.querySelectorAll('.tabbar [data-go]').forEach(b=>{b.classList.toggle('on',b.dataset.go===t);b.setAttribute('aria-selected',b.dataset.go===t);});
+  $('#tabHint').textContent=TAB_HINT[t]||'';
+  render();
+}
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)setTab(b.dataset.go);});
+document.addEventListener('keydown',e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-4]$/.test(e.key)&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();setTab(['edit','review','map','set'][+e.key-1]);}});
 /* ---------- 메뉴·접기 ---------- */
 document.addEventListener('click',e=>{
   document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target)||(e.target.closest('button')&&d.querySelector('.menu-pop')?.contains(e.target)))d.open=false;});
